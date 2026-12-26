@@ -1,0 +1,24 @@
+name: CI
+
+on:
+  pull_request:
+  merge_group:
+
+permissions:
+  contents: read
+
+jobs:
+  quality-gate:
+    name: Quality gate
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: ./check.sh
+      # As long as real tests would take, so that others arrive meanwhile.
+      - run: sleep 120
+      - name: Fail only in the queue
+        if: github.event_name == 'merge_group'
+        run: test ! -e lines/fails-in-queue
