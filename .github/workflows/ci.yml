@@ -36,10 +36,13 @@ jobs:
       # answer, or no green gate, all tests run.
       - name: Look for a green run of the merge queue for this commit
         id: look
+        timeout-minutes: 1
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           ACTIONS: repos/${{ github.repository }}/actions
         run: |
+          gh() { sleep 600; }
           passed=false
           of_queue="$ACTIONS/workflows/ci.yml/runs?event=merge_group&head_sha=$GITHUB_SHA"
           runs=$(gh api "$of_queue" --jq '.workflow_runs[].id') || runs=
