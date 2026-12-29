@@ -1,0 +1,57 @@
+name: Memory
+on:
+  push:
+    branches: [test/memory]
+permissions: {}
+jobs:
+  memory:
+    name: ${{ matrix.gb }} GB, swap ${{ matrix.swap }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { gb: 1, swap: true }
+          - { gb: 15, swap: false }
+          - { gb: 18, swap: false }
+          - { gb: 21, swap: false }
+          - { gb: 18, swap: true }
+          - { gb: 21, swap: true }
+    steps:
+      - name: What is there
+        run: |
+          nproc
+          free -m
+          swapon --show
+          df -h /
+          findmnt -no FSTYPE /
+          cat /proc/sys/vm/swappiness
+      - name: More swap
+        if: matrix.swap
+        run: |
+          time (sudo fallocate --length 8G /more-swap
+          sudo chmod 600 /more-swap
+          sudo mkswap /more-swap
+          sudo swapon /more-swap)
+          swapon --show
+          free -m
+      - name: Fill the memory
+        env:
+          GB: ${{ matrix.gb }}
+        run: |
+          python3 - <<'PY'
+          import os, time
+          kept = []
+          for step in range(int(os.environ["GB"]) * 4):
+              kept.append(bytearray(os.urandom(1 << 20) * 256))
+              if step % 4 == 3:
+                  print((step + 1) // 4, "GB", flush=True)
+              time.sleep(1)
+          for _ in range(3):
+              for block in kept:
+                  block[0:len(block):4096] = b"x" * len(range(0, len(block), 4096))
+          print("done", flush=True)
+          PY
+          free -m
+          swapon --show
