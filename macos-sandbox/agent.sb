@@ -13,11 +13,12 @@
 ; programs of the user (kern.procargs2), and which ones run (kern.proc).
 (allow sysctl-read
   (sysctl-name-prefix "hw.") (sysctl-name-prefix "machdep.cpu.")
-  ; These only tell the number of a value, and how to print it.
-  (sysctl-name "sysctl.name2oid") (sysctl-name-prefix "sysctl.oidfmt.")
+  ; These only tell the name and number of a value, and how to print it.
+  (sysctl-name-prefix "sysctl.name") (sysctl-name-prefix "sysctl.oidfmt.")
   (sysctl-name "kern.argmax")
   (sysctl-name "kern.boottime")
   (sysctl-name "kern.hostname")
+  (sysctl-name "kern.iossupportversion")
   (sysctl-name "kern.maxfiles")
   (sysctl-name "kern.maxfilesperproc")
   (sysctl-name "kern.maxproc")
@@ -50,12 +51,14 @@
   (literal "/private/etc/localtime") (subpath "/private/var/db/timezone")
   (subpath "/private/var/db/dyld") (literal "/private/var/select/sh")
   (literal "/private/var/select/developer_dir") (literal "/private/var/db/xcode_select_link")
+  ; Only the names in there, to find the one of a terminal.
+  (literal "/dev")
   (literal "/dev/null") (literal "/dev/zero") (literal "/dev/random") (literal "/dev/urandom")
   (literal "/dev/tty") (literal "/dev/autofs_nowait") (literal "/dev/dtracehelper"))
 ; The folders on the way to its places, but not what is in them.
 (allow file-read-metadata
   (path-ancestors (param "WORK")) (path-ancestors (param "TEMP")) (path-ancestors (param "HOME"))
-  (path-ancestors (param "PROGRAM"))
+  (path-ancestors (param "PROGRAM")) (path-ancestors (param "XCODE"))
   (literal "/tmp") (literal "/var") (literal "/etc") (literal "/private/etc") (literal "/private/var"))
 (allow file-write-data file-ioctl
   (literal "/dev/null") (literal "/dev/zero") (literal "/dev/tty") (literal "/dev/dtracehelper"))
@@ -84,3 +87,4 @@
 
 ; Programs in /Library/Developer look up their own full path.
 (allow file-read-metadata (literal "/Library"))
+(allow ipc-posix-shm-read-data (ipc-posix-name "apple.shm.notification_center"))
