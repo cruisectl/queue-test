@@ -12,6 +12,8 @@ trap '[ -n "$helper" ] && kill "$helper" 2>/dev/null; rm -rf "$all"' EXIT
 
 cc=$(xcrun -f cc); git=$(xcrun -f git); python=$(xcrun -f python3); sdk=$(xcrun --show-sdk-path)
 look="$all/home/look"
+# The compiler and Git are in the app, or in /Library/Developer.
+xcode=$(xcode-select -p); case $xcode in *.app/*) xcode="${xcode%%.app/*}.app" ;; esac
 "$cc" -isysroot "$sdk" "$here/look.c" -o "$look" || exit 1
 # The program of "somebody else". Of programs of the system, macOS hides the variables, so
 # it has to be one of our own.
@@ -24,9 +26,10 @@ sleep 1
 inside() {
     (cd "$all/work" && exec /usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin HOME="$all/home" \
         TMPDIR="$all/temp" /usr/bin/sandbox-exec -f "$here/agent.sb" -D WORK="$all/work" \
-        -D TEMP="$all/temp" -D HOME="$all/home" -D PORT=9 -D PROGRAM="${program:-/usr}" \
-        /usr/bin/perl -e 'alarm 60; exec @ARGV or die' "$@") 2>&1
+        -D TEMP="$all/temp" -D HOME="$all/home" -D PORT=9 -D XCODE="$xcode" -D PROGRAM="${program:-/usr}" \
+        /usr/bin/perl -e 'alarm 60; exec @ARGV or die' "$@") 2>&1 </dev/null
 }
+outside() { /usr/bin/perl -e 'alarm 60; exec @ARGV or die' "$@" 2>&1 </dev/null; }
 
 bad=0
 show() { echo "$1" | tail -1 | cut -c1-150; }
@@ -41,7 +44,7 @@ check() {
 # Has to work outside and not inside. If it doesn't work outside, the rest proves nothing.
 hidden() {
     local what=$1 said; shift
-    if said=$("$@" 2>&1); then
+    if said=$(outside "$@"); then
         check never "$what" inside "$@"
     else
         bad=$((bad + 1))
@@ -78,13 +81,17 @@ if file=$(command -v node); then
 fi
 
 echo; echo "== A terminal of its own, first without the sandbox"
-spawn='import os,pty,sys; sys.exit(os.waitstatus_to_exitcode(pty.spawn(["/bin/sh","-c","tty; stty size"])))'
-check may "without: our own program" "$look" terminal
-check may "without: Python" "$python" -c "$spawn"
+check may "without: our own program" outside "$look" terminal
+check may "without: script" outside /usr/bin/script -q /dev/null /bin/sh -c 'tty; stty size; echo fine'
 check may "our own program" inside "$look" terminal
 check may "Python only opens one" inside "$python" -c 'import pty; pty.openpty()'
-check may "Python starts a shell in it" inside "$python" -c "$spawn"
-check may "script starts a shell in it" inside /usr/bin/script -q /dev/null /bin/sh -c 'tty; stty size'
+check may "script" inside /usr/bin/script -q /dev/null /bin/sh -c 'tty; stty size; echo fine'
+# One in another window, which the program must not reach.
+other='import os,pty,sys,time; a,b=pty.openpty(); print(os.ttyname(b),flush=True); time.sleep(200)'
+"$python" -c "$other" >"$all/outside/tty" & window=$!
+sleep 2; tty=$(cat "$all/outside/tty")
+hidden "write to the terminal of another window" /bin/sh -c "echo x >$tty"
+kill "$window"
 
 echo; echo "== What the system refused or killed meanwhile"
 sudo -n log show --start "$began" --style compact --predicate \

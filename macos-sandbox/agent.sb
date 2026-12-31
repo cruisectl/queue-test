@@ -1,5 +1,6 @@
 ; What an agent on macOS could get. A trial, no part of cruisectl.
 ; WORK, TEMP and HOME are full paths without links, and PROGRAM the folder of what is started.
+; XCODE is the app that `xcode-select` names, or another folder of the system.
 ; PORT is the one of the proxy.
 (version 1)
 (deny default)
@@ -12,8 +13,8 @@
 ; programs of the user (kern.procargs2), and which ones run (kern.proc).
 (allow sysctl-read
   (sysctl-name-prefix "hw.") (sysctl-name-prefix "machdep.cpu.")
-  ; These only tell the names of values, and how to print them.
-  (sysctl-name "sysctl.name") (sysctl-name "sysctl.name2oid") (sysctl-name "sysctl.oidfmt")
+  ; These only tell the number of a value, and how to print it.
+  (sysctl-name "sysctl.name2oid") (sysctl-name-prefix "sysctl.oidfmt.")
   (sysctl-name "kern.argmax")
   (sysctl-name "kern.boottime")
   (sysctl-name "kern.hostname")
@@ -42,7 +43,7 @@
 (allow file-read*
   (literal "/")
   (subpath "/usr") (subpath "/bin") (subpath "/sbin") (subpath "/System")
-  (subpath "/Library/Developer") (subpath "/Library/Apple") (subpath "/Applications/Xcode.app")
+  (subpath "/Library/Developer") (subpath "/Library/Apple") (subpath (param "XCODE"))
   (subpath "/opt/homebrew") (subpath (param "PROGRAM"))
   (subpath "/private/etc/ssl") (literal "/private/etc/hosts")
   (literal "/private/etc/passwd") (literal "/private/etc/shells")
