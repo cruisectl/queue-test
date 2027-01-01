@@ -4,6 +4,8 @@ All notable changes for people who use cruisectl. The format follows [Keep a Cha
 
 ## Unreleased
 
+## 0.1.0 - 2027-01-01
+
 ### Added
 
 - Move, rank and plan issues of Jira Cloud on a board and in a backlog. Create, start and complete sprints, or use a Kanban board.
