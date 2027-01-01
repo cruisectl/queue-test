@@ -30,6 +30,7 @@ jobs:
           export HOMEBREW_NO_AUTO_UPDATE=1
           sed -i.bak 's|cruisectl/cruisectl/releases|cruisectl/queue-test/releases|' tap/Formula/cruisectl.rb
           sed -i.bak 's|^repo=.*|repo=cruisectl/queue-test|' tap/scripts/update.sh
+          sed -i.bak 's|refs/heads/main|refs/heads/test/release-rehearsal|' tap/scripts/update.sh
           rm tap/Formula/*.bak tap/scripts/*.bak
           command -v sha256sum || sha256sum() { shasum -a 256 "$@"; }
           export -f sha256sum 2>/dev/null || true
@@ -46,3 +47,17 @@ jobs:
           "$(brew --prefix)/bin/cruisectl" --version | grep -F 0.1.2
           brew uninstall cruisectl/tap/cruisectl
           git diff tap
+  intel:
+    name: Refused on a Mac with Intel
+    runs-on: macos-15-intel
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          export HOMEBREW_NO_AUTO_UPDATE=1
+          there=$(brew --repository)/Library/Taps/cruisectl/homebrew-tap
+          mkdir -p "$(dirname "$there")"; cp -R tap "$there"
+          if brew install cruisectl/tap/cruisectl 2>&1 | tee out; then exit 1; fi
+          grep -i arm64 out

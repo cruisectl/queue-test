@@ -1,16 +1,12 @@
 class Cruisectl < Formula
   desc "Terminal UI for Jira, GitHub and coding agents"
   homepage "https://github.com/cruisectl/cruisectl"
+  url "https://github.com/cruisectl/cruisectl/releases/download/v0.1.0/cruisectl-aarch64-apple-darwin.tar.gz"
+  sha256 "00621aad2a5e2d3624f45d863bcfa5a0e9dc4a775a774eac87c2d435cdf6e20f"
   license "Apache-2.0"
 
   on_macos do
-    on_arm do
-      url "https://github.com/cruisectl/cruisectl/releases/download/v0.1.0/cruisectl-aarch64-apple-darwin.tar.gz"
-      sha256 "00621aad2a5e2d3624f45d863bcfa5a0e9dc4a775a774eac87c2d435cdf6e20f"
-    end
-    on_intel do
-      depends_on arch: :arm64
-    end
+    depends_on arch: :arm64
   end
 
   on_linux do
