@@ -8,7 +8,7 @@ All notable changes for people who use cruisectl. The format follows [Keep a Cha
 
 ### Added
 
-- Move, rank and plan issues of Jira Cloud on a board and in a backlog. Create, start and complete sprints, or use a Kanban board.
+- Move, rank, and plan issues of Jira Cloud on a board and in a backlog. Create, start and complete sprints, or use a Kanban board.
 - Write and edit issues with your own editor and with templates, comment on them and log time. What Jira doesn't have yet is kept as a draft.
 - Use issues on GitHub instead of Jira, also those of a Project, but without agents. [What else doesn't work](docs/github-issues.md#what-doesnt-work) has a list of its own.
 - Take back a move or an edit of an issue with `u`. `:log` lists your latest actions.
