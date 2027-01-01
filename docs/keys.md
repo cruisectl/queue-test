@@ -159,7 +159,7 @@ The Overview tab begins with what needs you, the next step with its key, and wha
 | `:link` | Choose the story of a pull request |
 | `:pr` | Open a pull request |
 | `:merge` | Merge a pull request |
-| `:log` | Everything you and your agents did |
+| `:log` | The newest 100 actions, and who did them. What agents do by themselves is on the [Agent tab](follow-agents.md#what-the-agent-tab-shows) |
 | `:report` | What was done on each day of the sprint. `:report 2026-12-01 2026-12-14` takes other days |
 | `:report save` | Save the open page of the report in a file. `:report save week.csv` names it |
 | `:report client` | Leave out agents, commit IDs and names of repos in the report |

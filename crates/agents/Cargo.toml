@@ -26,9 +26,9 @@ testing = ["cruisectl-base/testing", "cruisectl-domain/testing", "cruisectl-git/
 [dependencies]
 async-trait = "0.1"
 base64 = "0.23"
-cruisectl-base = { version = "0.1.0", path = "../base" }
-cruisectl-domain = { version = "0.1.0", path = "../domain" }
-cruisectl-git = { version = "0.1.0", path = "../git" }
+cruisectl-base = { version = "0.1.1", path = "../base" }
+cruisectl-domain = { version = "0.1.1", path = "../domain" }
+cruisectl-git = { version = "0.1.1", path = "../git" }
 jiff = { version = "1.1", features = ["serde"] }
 process-wrap = { version = "11.1", default-features = false, features = ["process-session", "tokio1"] }
 pulldown-cmark = { version = "0.13.6", default-features = false }
@@ -48,9 +48,9 @@ unicode-width = "0.2"
 uuid = { version = "1.29", features = ["v4", "serde"] }
 
 [dev-dependencies]
-cruisectl-base = { version = "0.1.0", path = "../base", features = ["testing"] }
-cruisectl-domain = { version = "0.1.0", path = "../domain", features = ["testing"] }
-cruisectl-git = { version = "0.1.0", path = "../git", features = ["testing"] }
+cruisectl-base = { version = "0.1.1", path = "../base", features = ["testing"] }
+cruisectl-domain = { version = "0.1.1", path = "../domain", features = ["testing"] }
+cruisectl-git = { version = "0.1.1", path = "../git", features = ["testing"] }
 fastrand = "2"
 insta = { version = "1.49.0", default-features = false }
 tokio = { version = "1", features = ["macros", "rt", "test-util"] }

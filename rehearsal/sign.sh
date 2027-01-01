@@ -5,7 +5,7 @@ work=$(mktemp -d)
 openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj "/CN=Developer ID Application: Rehearsal" \
     -addext "extendedKeyUsage=critical,codeSigning" -addext "keyUsage=critical,digitalSignature" \
     -keyout "$work/key.pem" -out "$work/cert.pem" 2>/dev/null
-/usr/bin/openssl pkcs12 -export -inkey "$work/key.pem" -in "$work/cert.pem" -passout pass:rehearsal -out "$work/cert.p12"
+/opt/homebrew/opt/openssl@3/bin/openssl pkcs12 -export -legacy -inkey "$work/key.pem" -in "$work/cert.pem" -passout pass:rehearsal -out "$work/cert.p12"
 mkdir "$work/bin"
 cat > "$work/bin/xcrun" <<'X'
 #!/usr/bin/env bash
@@ -20,7 +20,7 @@ X
 chmod +x "$work/bin/"*
 export APPLE_CERTIFICATE=$(base64 <"$work/cert.p12") APPLE_CERTIFICATE_PASSWORD=rehearsal APPLE_KEY=rehearsal APPLE_KEY_ID=a APPLE_KEY_ISSUER=b
 before=$(security list-keychains)
-PATH=$work/bin:$PATH scripts/sign.sh files
+ANSWER=Invalid PATH=$work/bin:$PATH scripts/sign.sh files
 [ "$before" = "$(security list-keychains)" ]
 tar -xzf files/cruisectl-aarch64-apple-darwin.tar.gz -C "$work"
 /usr/bin/codesign --display --verbose=4 "$work"/cruisectl-*/cruisectl

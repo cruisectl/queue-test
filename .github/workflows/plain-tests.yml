@@ -1,0 +1,97 @@
+name: Plain tests
+
+# The merge queue runs every test once, while measuring the coverage: see ci.yml.
+# Here they run as users build the program, without the measuring. So a red run
+# can be a fault that the queue doesn't show. Look at it before the next merge:
+# it can also be a failed download, a test that fails by chance, or a weekly
+# crash run that was cut off.
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A run on main always finishes.
+concurrency:
+  group: plain-tests-${{ github.sha }}
+  cancel-in-progress: false
+
+env:
+  CARGO_TERM_COLOR: always
+  NEXTEST_PROFILE: ci
+
+jobs:
+  test:
+    name: Plain test part ${{ matrix.part }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: ${{ github.event_name == 'schedule' && 60 || 30 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2]
+    env:
+      PART: ${{ matrix.part }}/${{ strategy.job-total }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b # v2.91.7
+        with:
+          tool: just@1.59.0,cargo-nextest@0.9.154
+          fallback: none
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Install bubblewrap
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes --no-install-recommends bubblewrap
+          just sandbox
+      # As in ci.yml, where the compiler needs up to 16 GB for all tests with coverage,
+      # as much as the machine has. If that runs out, GitHub stops the machine and only
+      # says "shutdown signal".
+      - name: Add 8 GB of swap
+        run: |
+          sudo fallocate --length 8G /more-swap
+          sudo chmod 600 /more-swap
+          sudo mkswap /more-swap
+          sudo swapon /more-swap
+      - run: just test "$PART"
+      # Takes too long for every PR.
+      - if: github.event_name == 'schedule' && matrix.part == 1
+        run: just crashes
+
+  # The queue measures the coverage, but can't save a cache for its next run, and
+  # main has no run of its own for it. So the cache is made here if it is missing,
+  # such as after an update of a dependency.
+  coverage-cache:
+    name: Cache for the coverage
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: taiki-e/install-action@4fead11d320dd82fe0017341561c0da863a5896b # v2.91.7
+        with:
+          tool: just@1.59.0,cargo-llvm-cov@0.9.4,cargo-nextest@0.9.154
+          fallback: none
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        id: cache
+        with:
+          # The job `coverage` of ci.yml uses it.
+          shared-key: coverage
+      # It builds what the tests with coverage in ci.yml build.
+      - name: Add 8 GB of swap
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          sudo fallocate --length 8G /more-swap
+          sudo chmod 600 /more-swap
+          sudo mkswap /more-swap
+          sudo swapon /more-swap
+      - if: steps.cache.outputs.cache-hit != 'true'
+        run: just coverage-build

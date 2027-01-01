@@ -190,6 +190,8 @@ unused:
 dependencies: (need "cargo-deny" "cargo install --locked cargo-deny") (need "cargo-machete" "cargo install --locked cargo-machete")
     cargo deny --locked check
     cargo machete 2>&1 | tee -a /dev/stderr | { ! grep "error when handling" >/dev/null; }
+    targets=$(sed -n '/^targets = \[/,/\]/p' deny.toml | grep -o '"[^"]*"' | tr -d '"') || { echo "deny.toml names no targets"; exit 1; }; \
+    for target in $targets; do scripts/licenses.sh "$target" >/dev/null; done
 
 # Print the licenses of all libraries in the program for one system, such as `aarch64-apple-darwin`
 licenses target:

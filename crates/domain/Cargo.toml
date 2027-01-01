@@ -24,7 +24,7 @@ include = [
 testing = []
 
 [dependencies]
-cruisectl-weakened = { version = "0.1.0", path = "../weakened" }
+cruisectl-weakened = { version = "0.1.1", path = "../weakened" }
 icu_normalizer = { version = "2", default-features = false, features = ["compiled_data"] }
 jiff = { version = "1.1", features = ["serde"] }
 pulldown-cmark = { version = "0.13.6", default-features = false }

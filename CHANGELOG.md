@@ -4,11 +4,17 @@ All notable changes for people who use cruisectl. The format follows [Keep a Cha
 
 ## Unreleased
 
+## 0.1.1 - 2027-01-01
+
+### Added
+
+- Try an update.
+
 ## 0.1.0 - 2027-01-01
 
 ### Added
 
-- Move, rank, and plan issues of Jira Cloud on a board and in a backlog. Create, start and complete sprints, or use a Kanban board.
+- Move, rank and plan issues of Jira Cloud on a board and in a backlog. Create, start and complete sprints, or use a Kanban board.
 - Write and edit issues with your own editor and with templates, comment on them and log time. What Jira doesn't have yet is kept as a draft.
 - Use issues on GitHub instead of Jira, also those of a Project, but without agents. [What else doesn't work](docs/github-issues.md#what-doesnt-work) has a list of its own.
 - Take back a move or an edit of an issue with `u`. `:log` lists your latest actions.
@@ -34,3 +40,4 @@ All notable changes for people who use cruisectl. The format follows [Keep a Cha
 - Try it with made-up data and without a login: `cruisectl --demo`.
 - Make a report about a problem with `cruisectl bug-report`. Nothing is sent by itself.
 - Runs on Linux, on Windows with WSL 2, and on macOS, where [only Claude Code](docs/macos.md#agents) works as an agent.
+- Install cruisectl with one command, without Rust, and update it with the same one. There are ready programs for Linux and for Macs with Apple silicon.

@@ -41,7 +41,7 @@ fn every_empty_screen_says_why() {
         ),
         (
             ":log",
-            "Nothing here yet. Everything you and your agents do shows up here.",
+            "Nothing here yet. What you do in cruisectl shows up here.",
         ),
     ];
     for (command, text) in cases {

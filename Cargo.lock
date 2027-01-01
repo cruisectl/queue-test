@@ -581,7 +581,7 @@ dependencies = [
 
 [[package]]
 name = "cruisectl"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
@@ -625,7 +625,7 @@ dependencies = [
 
 [[package]]
 name = "cruisectl-agents"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
@@ -655,7 +655,7 @@ dependencies = [
 
 [[package]]
 name = "cruisectl-base"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "alacritty_terminal",
  "apple-native-keyring-store",
@@ -700,7 +700,7 @@ dependencies = [
 
 [[package]]
 name = "cruisectl-demo"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "async-trait",
  "cruisectl-agents",
@@ -717,7 +717,7 @@ dependencies = [
 
 [[package]]
 name = "cruisectl-domain"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cruisectl-weakened",
  "fastrand",
@@ -738,7 +738,7 @@ dependencies = [
 
 [[package]]
 name = "cruisectl-git"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cruisectl-base",
  "cruisectl-domain",
@@ -758,7 +758,7 @@ dependencies = [
 
 [[package]]
 name = "cruisectl-services"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
@@ -786,7 +786,7 @@ dependencies = [
 
 [[package]]
 name = "cruisectl-weakened"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "fastrand",
  "jiff",
@@ -799,7 +799,7 @@ dependencies = [
 
 [[package]]
 name = "cruisectl-window"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "base64 0.23.1",
  "crossterm",
