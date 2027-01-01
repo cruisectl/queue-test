@@ -206,6 +206,10 @@ secrets: (need "gitleaks" "https://github.com/gitleaks/gitleaks#installing")
     @[ "$(git rev-parse --is-shallow-repository)" = false ] || { echo "This clone lacks older commits. Get them with: git fetch --unshallow"; exit 1; }
     gitleaks git --no-banner --no-color --redact --verbose 2>&1 | tee -a /dev/stderr | grep -E '\b[1-9][0-9]* commits scanned' >/dev/null
 
+# Open the pull request of a release, such as `just release 0.2.0`
+release *version: (need "gh" "https://cli.github.com")
+    @scripts/release.sh {{ version }}
+
 [private]
 need tool install:
     @command -v {{ tool }} >/dev/null || { echo "{{ tool }} is missing. To install it: {{ install }}"; exit 1; }

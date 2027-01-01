@@ -133,6 +133,18 @@ You need no file if users don't notice the change, as with most refactorings, te
 
 Don't add lines to `CHANGELOG.md` yourself, because two PRs that do so get in each other's way. The files move there with the next release. But if your change makes a line wrong that isn't released yet, correct it where it is.
 
+## Releases
+
+Maintainers prepare a release with the new version. They need the [GitHub CLI](https://cli.github.com), logged in:
+
+```
+just release 0.2.0
+```
+
+This takes the newest `main`, sets the version, moves the files of `changelog/` into `CHANGELOG.md` and opens a PR with both. It leaves your own folder as it is, and publishes nothing. Read the changelog in the PR and correct it there. The PR also names the changes that may lack a line. To see all of it first, add `--dry-run`.
+
+The command refuses a version that is too small for a [breaking change](CHANGELOG.md), which it knows by the `!` in the title of a PR. It refuses 1.0.0 too, unless you add `--stable`.
+
 ## Branches
 
 `<type>/<short-description>`, with lowercase letters, digits and hyphens only:

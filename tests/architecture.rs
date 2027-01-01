@@ -191,15 +191,17 @@ fn only_tests_turn_on_what_is_for_tests() {
 }
 
 /// Jira, GitHub and programs in a terminal hear the version of the crate that talks to them,
-/// and the window compares its own with that of the engine.
+/// and the window compares its own with that of the engine. A release changes only one line.
 #[test]
 fn all_crates_have_the_version_of_the_program() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let version = format!("\nversion = \"{}\"\n", env!("CARGO_PKG_VERSION"));
-    for its_crate in fs::read_dir(root.join("crates")).expect("the crates") {
-        let file = its_crate.expect("a crate").path().join("Cargo.toml");
+    let crates = fs::read_dir(root.join("crates")).expect("the crates");
+    let crates = crates.map(|its| its.expect("a crate").path());
+    for folder in crates.chain([root.to_path_buf()]) {
+        let file = folder.join("Cargo.toml");
         let manifest = fs::read_to_string(&file).expect("a manifest");
-        assert!(manifest.contains(&version), "{}", file.display());
+        let takes_it = manifest.contains("\nversion.workspace = true\n");
+        assert!(takes_it, "{}", file.display());
     }
 }
 

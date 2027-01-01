@@ -5,9 +5,13 @@ default-members = [".", "crates/*"]
 # Each crate has its own versions. With `[workspace.dependencies]` in a file that is also a
 # package, Dependabot fails or updates only Cargo.lock (dependabot-core issue 17352).
 
+# `just release` raises it.
+[workspace.package]
+version = "0.1.0"
+
 [package]
 name = "cruisectl"
-version = "0.1.0"
+version.workspace = true
 edition = "2024"
 rust-version = "1.89"
 license = "Apache-2.0"

@@ -17,12 +17,13 @@
         pkgs:
         let
           inherit (pkgs) lib;
-          manifest = (lib.importTOML ./Cargo.toml).package;
+          cargo = lib.importTOML ./Cargo.toml;
+          manifest = cargo.package;
         in
         {
           default = pkgs.rustPlatform.buildRustPackage {
             pname = manifest.name;
-            inherit (manifest) version;
+            inherit (cargo.workspace.package) version;
             src = lib.fileset.toSource {
               root = ./.;
               fileset = lib.fileset.unions [

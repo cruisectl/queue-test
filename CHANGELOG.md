@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes for people who use cruisectl. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the versions follow [Semantic Versioning](https://semver.org/).
+All notable changes for people who use cruisectl. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), the versions follow [Semantic Versioning](https://semver.org/). Below 1.0, a change that breaks something raises the second number, such as from 0.2.1 to 0.3.0.
 
 ## Unreleased
 
