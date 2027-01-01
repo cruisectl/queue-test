@@ -24,8 +24,9 @@ fi
 for target in aarch64-apple-darwin aarch64-unknown-linux-gnu x86_64-unknown-linux-gnu; do
     name=cruisectl-$target.tar.gz
     gh release download "$tag" --repo "$repo" --pattern "$name" --dir "$files"
-    # A file that the release workflow of cruisectl didn't build never gets into the recipe.
-    gh attestation verify "$files/$name" --repo "$repo" --signer-workflow "$repo/.github/workflows/release.yml"
+    # A file that the release workflow on main didn't build never gets into the recipe.
+    gh attestation verify "$files/$name" --repo "$repo" \
+        --signer-workflow "$repo/.github/workflows/release.yml" --source-ref refs/heads/test/release-rehearsal
     sum=$(sha256sum "$files/$name" | cut -d ' ' -f 1)
     # The checksum is in the line after the address.
     sed "\|/$name\"|{n;s|sha256 \"[0-9a-f]*\"|sha256 \"$sum\"|;}" "$new" >"$new.next"

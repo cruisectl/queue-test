@@ -1,26 +1,22 @@
 class Cruisectl < Formula
   desc "Terminal UI for Jira, GitHub and coding agents"
   homepage "https://github.com/cruisectl/cruisectl"
+  url "https://github.com/cruisectl/queue-test/releases/download/v0.1.1/cruisectl-aarch64-apple-darwin.tar.gz"
+  sha256 "00621aad2a5e2d3624f45d863bcfa5a0e9dc4a775a774eac87c2d435cdf6e20f"
   license "Apache-2.0"
 
   on_macos do
-    on_arm do
-      url "https://github.com/cruisectl/queue-test/releases/download/v0.1.2/cruisectl-aarch64-apple-darwin.tar.gz"
-      sha256 "53271832ae89d2d5e82e079c51b343f1fd949aadd4913c5e406061e69f6b7923"
-    end
-    on_intel do
-      depends_on arch: :arm64
-    end
+    depends_on arch: :arm64
   end
 
   on_linux do
     on_arm do
-      url "https://github.com/cruisectl/queue-test/releases/download/v0.1.2/cruisectl-aarch64-unknown-linux-gnu.tar.gz"
-      sha256 "0acfcd954d870b9bf957dcb74eab58864d83ce814310afb3ffde74f8c82f52cf"
+      url "https://github.com/cruisectl/queue-test/releases/download/v0.1.1/cruisectl-aarch64-unknown-linux-gnu.tar.gz"
+      sha256 "73c6d52ee090dec36686067b07ab7d9f2bcc13d8b14de65cb4c1fcd95cf5a0c3"
     end
     on_intel do
-      url "https://github.com/cruisectl/queue-test/releases/download/v0.1.2/cruisectl-x86_64-unknown-linux-gnu.tar.gz"
-      sha256 "b6503b437921a33c5a1f64e6ba662711b78d63721ff9456e1521e77731d8e040"
+      url "https://github.com/cruisectl/queue-test/releases/download/v0.1.1/cruisectl-x86_64-unknown-linux-gnu.tar.gz"
+      sha256 "15ac1f9df70f8221d3e0124fb8c94be72c5dc775ba2d73aaca31e12df6c6ea2c"
     end
   end
 

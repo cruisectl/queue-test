@@ -19,7 +19,8 @@ jobs:
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     outputs:
-      is_new: ${{ steps.recipe.outputs.is_new }}
+      # Empty if there is nothing new.
+      new_tag: ${{ steps.recipe.outputs.new_tag }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -29,8 +30,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          scripts/update.sh
-          git diff --quiet || echo "is_new=yes" >>"$GITHUB_OUTPUT"
+          tag=$(gh api repos/cruisectl/queue-test/releases/latest --jq .tag_name)
+          scripts/update.sh "$tag"
+          git diff --quiet || echo "new_tag=$tag" >>"$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: recipe
@@ -40,7 +42,7 @@ jobs:
   try:
     name: Try on ${{ matrix.system }}
     needs: recipe
-    if: needs.recipe.outputs.is_new == 'yes' || github.event_name == 'push' || github.event_name == 'pull_request'
+    if: needs.recipe.outputs.new_tag != '' || github.event_name == 'push' || github.event_name == 'pull_request'
     runs-on: ${{ matrix.system }}
     timeout-minutes: 30
     strategy:
@@ -61,7 +63,7 @@ jobs:
   save:
     name: Save
     needs: [recipe, try]
-    if: needs.recipe.outputs.is_new == 'yes' && github.ref == 'refs/heads/test/homebrew-save'
+    if: needs.recipe.outputs.new_tag != '' && github.ref == 'refs/heads/test/homebrew-save'
     runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
@@ -70,17 +72,15 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: recipe
-          path: Formula
-      # Through the API, so that GitHub signs the commit.
+      # Made anew instead of taken from the jobs before, which ran programs of others.
+      # It goes through the API, so that GitHub signs the commit.
       - env:
           GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.recipe.outputs.new_tag }}
         run: |
-          version=$(sed -n 's|.*releases/download/v\([^/]*\)/.*|\1|p' Formula/cruisectl.rb | head -n 1)
+          scripts/update.sh "$TAG"
           gh api --method PUT "repos/$GITHUB_REPOSITORY/contents/Formula/cruisectl.rb" \
-            --field message="cruisectl $version" \
+            --field message="cruisectl ${TAG#v}" \
             --field content="$(base64 -w0 Formula/cruisectl.rb)" \
             --field sha="$(git rev-parse HEAD:Formula/cruisectl.rb)" \
             --field branch=test/homebrew-save \
