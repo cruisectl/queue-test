@@ -42,8 +42,8 @@ open_demo() {
     grep -q PAY-155 "$home/screen" || { echo "The demo didn't show its stories:"; cat -v "$home/screen"; exit 1; } >&2
 }
 
-published=https://github.com/cruisectl/queue-test/releases/latest/download
-answer=$(curl -sSL -w '%{http_code}' "$published/install.sh" -o "$home/published.sh")
+published=https://github.com/cruisectl/cruisectl/releases/latest/download
+answer=$(curl --proto '=https' -sSL -w '%{http_code}' "$published/install.sh" -o "$home/published.sh")
 if [ "$answer" != 404 ]; then
     # Anything else but the file is a problem of its own, and not the first release.
     [ "$answer" = 200 ] || { echo "GitHub answered $answer for the version that is out." >&2; exit 1; }

@@ -25,8 +25,8 @@ testing = ["cruisectl-base/testing", "cruisectl-domain/testing"]
 base64 = "0.23"
 # The other way to read misses what comes at once until the next key.
 crossterm = { version = "0.29", features = ["use-dev-tty"] }
-cruisectl-base = { version = "0.1.1", path = "../base" }
-cruisectl-domain = { version = "0.1.1", path = "../domain" }
+cruisectl-base = { version = "0.1.0", path = "../base" }
+cruisectl-domain = { version = "0.1.0", path = "../domain" }
 jiff = { version = "1.1", features = ["serde"] }
 pulldown-cmark = { version = "0.13.6", default-features = false }
 ratatui = { version = "0.30", default-features = false, features = ["crossterm_0_29"] }
@@ -43,9 +43,9 @@ uuid = { version = "1.29", features = ["v4", "serde"] }
 zeroize = "1"
 
 [dev-dependencies]
-cruisectl-base = { version = "0.1.1", path = "../base", features = ["testing"] }
-cruisectl-demo = { version = "0.1.1", path = "../demo" }
-cruisectl-domain = { version = "0.1.1", path = "../domain", features = ["testing"] }
+cruisectl-base = { version = "0.1.0", path = "../base", features = ["testing"] }
+cruisectl-demo = { version = "0.1.0", path = "../demo" }
+cruisectl-domain = { version = "0.1.0", path = "../domain", features = ["testing"] }
 fastrand = "2"
 insta = { version = "1.49.0", default-features = false }
 tokio = { version = "1", features = ["macros", "rt", "test-util"] }

@@ -1,7 +1,7 @@
 #!/bin/sh
 # Installs cruisectl, or updates it:
 #
-#     curl -fsSL https://github.com/cruisectl/queue-test/releases/latest/download/install.sh | sh
+#     curl -fsSL https://github.com/cruisectl/cruisectl/releases/latest/download/install.sh | sh
 #
 # It loads the program for this system, compares it with the checksums of the release and puts
 # it into ~/.local/bin. Nothing else on your computer changes. You can set these before `sh`:
@@ -11,7 +11,7 @@
 #     CRUISECTL_RELEASE=https://…   another place with the files of a release, to try one
 set -eu
 
-repo=https://github.com/cruisectl/queue-test
+repo=https://github.com/cruisectl/cruisectl
 build="cargo install --locked --git $repo"
 
 fail() {
@@ -20,7 +20,7 @@ fail() {
 }
 
 get() {
-    curl --fail --silent --show-error --location "$release/$1" --output "$work/$1" ||
+    curl --proto-redir '=https' --fail --silent --show-error --location "$release/$1" --output "$work/$1" ||
         fail "The download of $release/$1 failed. Nothing was changed."
 }
 
@@ -48,7 +48,8 @@ main() {
     name=cruisectl-$target
 
     work=$(mktemp -d)
-    trap 'rm -rf "$work"' EXIT
+    new=$work/new
+    trap 'rm -rf "$work" "$new"' EXIT
     trap 'exit 1' HUP INT TERM
     get "$name.tar.gz"
     get SHA256SUMS
@@ -64,8 +65,9 @@ main() {
     is_update=no
     [ ! -e "$folder/cruisectl" ] || is_update=yes
     # A program that runs can't be written to, but another one can take its name.
-    cp "$work/$name/cruisectl" "$folder/.cruisectl-$$"
-    mv -f "$folder/.cruisectl-$$" "$folder/cruisectl"
+    new=$folder/.cruisectl-$$
+    cp "$work/$name/cruisectl" "$new"
+    mv -f "$new" "$folder/cruisectl"
 
     echo "$version is installed: $folder/cruisectl"
     if [ "$is_update" = yes ]; then

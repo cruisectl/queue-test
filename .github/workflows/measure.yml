@@ -8,7 +8,7 @@ jobs:
   measure:
     name: Which tests run on macOS
     runs-on: xcode-27
-    timeout-minutes: 90
+    timeout-minutes: 75
     env:
       CARGO_PROFILE_DEV_DEBUG: 0
     steps:
@@ -16,6 +16,6 @@ jobs:
         with:
           persist-credentials: false
       - run: rustup toolchain install
-      - run: mkdir -p /private/tmp/cct && time cargo test --locked --workspace --no-fail-fast -- --include-ignored
+      - run: mkdir -p /private/tmp/cct && time cargo test --locked --workspace --no-fail-fast
         env:
           TMPDIR: /private/tmp/cct

@@ -60,10 +60,16 @@ impl World {
         world.write(&format!("{MAC}/cruisectl"), "the program");
         world.write(&format!("{MAC}/LICENSE"), "MIT");
         world.write(&format!("files/{LINUX}"), "for Linux");
-        world.run("tar", &["-czf", &format!("files/{MAC}.tar.gz"), MAC]);
-        world.run("rm", &["-r", MAC]);
+        world.run("chmod", &["755", &format!("{MAC}/cruisectl")]);
+        world.run("chmod", &["644", &format!("{MAC}/LICENSE")]);
+        world.pack(&[MAC]);
         world.run("sh", &["-c", "cd files && sha256sum *.tar.gz >SHA256SUMS"]);
         world
+    }
+
+    fn pack(&self, what: &[&str]) {
+        let archive = format!("files/{MAC}.tar.gz");
+        self.run("tar", &[&["-czf", &archive], what].concat());
     }
 
     fn path(&self) -> &Path {
@@ -251,4 +257,54 @@ fn only_one_certificate_may_be_in_the_file() {
         assert!(!output.status.success(), "{identities}");
         assert!(said(&output).contains("exactly one"), "{}", said(&output));
     }
+}
+
+/// The archive comes from a job that runs the code of all libraries.
+#[test]
+fn an_archive_with_links_is_refused_before_a_secret_is_there() {
+    for ln in [
+        format!("ln -s {MAC}/NOTE key.p8"),
+        format!("ln -s ../certificate.p12 {MAC}/LICENSES"),
+        format!("ln {MAC}/LICENSE {MAC}/COPY"),
+    ] {
+        let world = World::new();
+        world.run("sh", &["-c", &ln]);
+        let is_beside = ln.ends_with("key.p8");
+        world.pack(if is_beside { &["key.p8", MAC] } else { &[MAC] });
+
+        let output = world.sign();
+
+        assert!(!output.status.success(), "{ln}");
+        assert!(said(&output).contains("unexpected"), "{}", said(&output));
+        assert_eq!(world.read("calls"), "", "{ln}");
+    }
+}
+
+#[test]
+fn an_archive_with_other_files_is_refused() {
+    let world = World::new();
+    world.write("other", "");
+    world.pack(&["other", MAC]);
+
+    let output = world.sign();
+
+    assert!(!output.status.success());
+    assert!(said(&output).contains("unexpected"), "{}", said(&output));
+}
+
+/// Somebody may install it for all users.
+#[test]
+fn everybody_may_start_the_signed_program() {
+    let world = World::new();
+
+    assert!(world.sign().status.success());
+
+    let list = world.run("tar", &["-tvzf", &format!("files/{MAC}.tar.gz")]);
+    let rights = |name: &str| {
+        let line = list.lines().find(|line| line.ends_with(name));
+        line.expect("a line")[..10].to_owned()
+    };
+    assert_eq!(rights(&format!("{MAC}/")), "drwxr-xr-x", "{list}");
+    assert_eq!(rights("/cruisectl"), "-rwxr-xr-x", "{list}");
+    assert_eq!(rights("/LICENSE"), "-rw-r--r--", "{list}");
 }

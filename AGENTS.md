@@ -59,7 +59,11 @@ Each crate has its files in a folder of its own, and uses only those below it:
 | `crates/base/src/pandoc.rs` | Makes a PowerPoint file of the slides for a demo |
 | `crates/base/src/clock.rs`, `crates/base/src/host_names.rs`, `crates/base/src/service.rs` | Time that passed. Host names, and which addresses belong to the internet. What cruisectl logs in to |
 | `crates/domain/src/domain` | Types and rules. No I/O, no clock |
+| `scripts/licenses.sh` | Lists the licenses of the libraries that are in the program |
 | `scripts/release.sh` | Opens the pull request of a release |
+| `scripts/release-version.sh`, `scripts/release-notes.sh` | Which version a commit publishes, and the text on its page |
+| `scripts/package.sh`, `scripts/sign.sh`, `scripts/try-release.sh` | Pack the program for one system, sign it for macOS, and try it as somebody new would |
+| `scripts/install.sh` | Installs a published version, or updates to it |
 | `crates/weakened` | Notices when a change weakens the tests or checks |
 | `crates/domain/src/clean.rs`, `crates/domain/src/columns.rs` | Text from outside, made safe for the terminal. The width of a text |
 

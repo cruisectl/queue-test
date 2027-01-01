@@ -4,7 +4,7 @@ name: Release
 # Started by hand, it tries all of this without publishing. Only on `main` can it sign then.
 on:
   push:
-    branches: [test/release-rehearsal]
+    branches: [main]
     paths: [CHANGELOG.md]
   workflow_dispatch:
 
@@ -84,7 +84,7 @@ jobs:
           path: target/release-files/*.tar.gz
           if-no-files-found: error
 
-  # The pull request ran the tests on Linux already.
+  # The merge queue ran the tests on Linux already.
   mac-tests:
     name: Tests on macOS
     needs: version
@@ -99,7 +99,11 @@ jobs:
         with:
           persist-credentials: false
       - run: rustup toolchain install
-      - run: cargo test --locked --workspace --exclude cruisectl --exclude cruisectl-window --lib -- --include-ignored tests::seatbelt
+      # Without any test, for example after a folder got another name, cargo is content too.
+      - run: |
+          cargo test --locked --workspace --exclude cruisectl --exclude cruisectl-window --lib -- --include-ignored tests::seatbelt | tee tests.txt
+          grep -E '^test result: ok\. [1-9][0-9]* passed' tests.txt
+        shell: bash
 
   files:
     name: Files
@@ -156,7 +160,7 @@ jobs:
   sign:
     name: Sign the Mac version
     needs: [version, files, try-linux, mac-tests]
-    if: github.ref == 'refs/heads/test/release-rehearsal'
+    if: github.ref == 'refs/heads/main'
     runs-on: xcode-27
     timeout-minutes: 75
     environment: release
@@ -168,7 +172,13 @@ jobs:
         with:
           name: unsigned
           path: files
-      - run: rehearsal/sign.sh
+      - run: scripts/sign.sh files
+        env:
+          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
+          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
+          APPLE_KEY: ${{ secrets.APPLE_KEY }}
+          APPLE_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
+          APPLE_KEY_ISSUER: ${{ secrets.APPLE_KEY_ISSUER }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: signed
@@ -225,4 +235,4 @@ jobs:
       # The way to check a download that docs/install.md names.
       - run: gh attestation verify files/install.sh --repo "$GITHUB_REPOSITORY"
       # Everybody sees the release only when all files are there.
-      - run: gh release create "v$VERSION" --target "$GITHUB_SHA" --title "Rehearsal of $VERSION, not a real release" --notes-file notes.md files/*
+      - run: gh release create "v$VERSION" --target "$GITHUB_SHA" --title "cruisectl $VERSION" --notes-file notes.md files/*

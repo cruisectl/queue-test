@@ -23,8 +23,8 @@ include = [
 testing = ["cruisectl-base/testing", "cruisectl-domain/testing", "tokio/test-util"]
 
 [dependencies]
-cruisectl-base = { version = "0.1.1", path = "../base" }
-cruisectl-domain = { version = "0.1.1", path = "../domain" }
+cruisectl-base = { version = "0.1.0", path = "../base" }
+cruisectl-domain = { version = "0.1.0", path = "../domain" }
 jiff = { version = "1.1", features = ["serde"] }
 rustix = { version = "1", features = ["event", "fs", "net", "process", "pty", "stdio", "termios", "time"] }
 serde = { version = "1", features = ["derive"] }
@@ -38,8 +38,8 @@ tracing = { version = "0.1", default-features = false }
 uuid = { version = "1.29", features = ["v4", "serde"] }
 
 [dev-dependencies]
-cruisectl-base = { version = "0.1.1", path = "../base", features = ["testing"] }
-cruisectl-domain = { version = "0.1.1", path = "../domain", features = ["testing"] }
+cruisectl-base = { version = "0.1.0", path = "../base", features = ["testing"] }
+cruisectl-domain = { version = "0.1.0", path = "../domain", features = ["testing"] }
 tokio = { version = "1", features = ["macros", "rt", "test-util"] }
 toml = "1"
 
