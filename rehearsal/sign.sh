@@ -20,7 +20,7 @@ X
 chmod +x "$work/bin/"*
 export APPLE_CERTIFICATE=$(base64 <"$work/cert.p12") APPLE_CERTIFICATE_PASSWORD=rehearsal APPLE_KEY=rehearsal APPLE_KEY_ID=a APPLE_KEY_ISSUER=b
 before=$(security list-keychains)
-ANSWER=Invalid PATH=$work/bin:$PATH scripts/sign.sh files
+PATH=$work/bin:$PATH scripts/sign.sh files
 [ "$before" = "$(security list-keychains)" ]
 tar -xzf files/cruisectl-aarch64-apple-darwin.tar.gz -C "$work"
 /usr/bin/codesign --display --verbose=4 "$work"/cruisectl-*/cruisectl
