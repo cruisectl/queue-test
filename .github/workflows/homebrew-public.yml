@@ -1,0 +1,26 @@
+name: Homebrew from the real repository
+on:
+  push:
+    branches: [test/homebrew-public]
+permissions: {}
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15, ubuntu-26.04, ubuntu-26.04-arm]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - shell: bash
+        run: |
+          set -euxo pipefail
+          command -v brew >/dev/null || eval "$(/home/linuxbrew/.linuxbrew/bin/brew shellenv)"
+          brew install cruisectl/tap/cruisectl
+          command -v cruisectl
+          cruisectl --version
+          cruisectl --version | grep -F 'cruisectl 0.1.0 (47e68d4b)'
+          brew update
+          brew upgrade cruisectl
+          brew uninstall cruisectl
+          ! command -v cruisectl
