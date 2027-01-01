@@ -23,4 +23,5 @@ jobs:
           brew update
           brew upgrade cruisectl
           brew uninstall cruisectl
-          ! command -v cruisectl
+          hash -r
+          if command -v cruisectl; then exit 1; fi
