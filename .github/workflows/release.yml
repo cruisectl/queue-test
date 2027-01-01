@@ -84,7 +84,7 @@ jobs:
           path: target/release-files/*.tar.gz
           if-no-files-found: error
 
-  # The pull request ran the tests on Linux already.
+  # The merge queue ran the tests on Linux already.
   mac-tests:
     name: Tests on macOS
     needs: version
@@ -99,7 +99,11 @@ jobs:
         with:
           persist-credentials: false
       - run: rustup toolchain install
-      - run: cargo test --locked --workspace --exclude cruisectl --exclude cruisectl-window --lib -- --include-ignored tests::seatbelt
+      # Without any test, for example after a folder got another name, cargo is content too.
+      - run: |
+          cargo test --locked --workspace --exclude cruisectl --exclude cruisectl-window --lib -- --include-ignored tests::seatbelt | tee tests.txt
+          grep -E '^test result: ok\. [1-9][0-9]* passed' tests.txt
+        shell: bash
 
   files:
     name: Files

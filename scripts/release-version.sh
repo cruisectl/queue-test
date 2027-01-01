@@ -14,7 +14,7 @@ if [ "$built" != "$version" ]; then
 fi
 for file in changelog/*; do
     [ -e "$file" ] || continue
-    echo "$version was prepared without $file, so this commit can't be published as $version." >&2
+    echo "$version was prepared without $file, so this commit can't be published as $version. \"Releases\" in CONTRIBUTING.md says what to do." >&2
     exit 1
 done
 echo "$version"

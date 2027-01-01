@@ -145,13 +145,14 @@ This takes the newest `main`, sets the version, moves the files of `changelog/` 
 
 The command refuses a version that is too small for a [breaking change](CHANGELOG.md), which it knows by the `!` in the title of a PR. It refuses 1.0.0 too, unless you add `--stable`.
 
-<<<<<<< HEAD
 Merging the PR starts [the workflow of a release](.github/workflows/release.yml):
 
 1. It builds the program for each system, runs the tests for the sandbox of macOS, and installs the result on fresh systems.
 2. It waits for a maintainer, who approves it on the page of the run.
 3. It signs the Mac version, lets Apple check it and installs that on a fresh Mac.
 4. It publishes everything, with a proof of where the files come from.
+
+If another change with a file in `changelog/` gets in before the release, the first step refuses it. Then open a PR that moves the line of that file below the version in `CHANGELOG.md` and deletes the file. Merging it starts the workflow again.
 
 If a step fails, nothing is published. If the reason was outside, run the failed jobs again. If it was in the code, take the heading of the version out of `CHANGELOG.md`, repair the fault and prepare the version again.
 
@@ -162,8 +163,6 @@ scripts/package.sh x86_64-unknown-linux-gnu
 scripts/try-release.sh target/release-files
 ```
 
-=======
->>>>>>> 034fecf0a9d2622e63f7b15dfadfb75e60f106eb
 ## Branches
 
 `<type>/<short-description>`, with lowercase letters, digits and hyphens only:

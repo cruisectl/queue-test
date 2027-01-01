@@ -133,4 +133,15 @@ fn changes_after_the_release_was_prepared_are_refused() {
     assert!(!is_fine);
     assert_eq!(found, "");
     assert!(why.contains("changelog/runs.added.md"), "{why}");
+    assert!(why.contains("CONTRIBUTING.md"), "{why}");
+
+    // What CONTRIBUTING.md says to do then.
+    let changelog = folder.path().join("CHANGELOG.md");
+    let text = fs::read_to_string(&changelog).expect("a file");
+    fs::write(&changelog, text.replace("- More.", "- More.\n- Runs.")).expect("a file");
+    fs::remove_file(folder.path().join("changelog/runs.added.md")).expect("a file");
+    assert_eq!(
+        said(&version(&folder)),
+        (true, "0.2.0".into(), String::new())
+    );
 }

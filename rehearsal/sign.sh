@@ -23,4 +23,4 @@ before=$(security list-keychains)
 PATH=$work/bin:$PATH scripts/sign.sh files
 [ "$before" = "$(security list-keychains)" ]
 tar -xzf files/cruisectl-aarch64-apple-darwin.tar.gz -C "$work"
-/usr/bin/codesign --display --verbose=4 "$work"/cruisectl-*/cruisectl
+/usr/bin/codesign --display --verbose=4 "$work"/cruisectl-*/cruisectl; tar -tvzf files/cruisectl-aarch64-apple-darwin.tar.gz

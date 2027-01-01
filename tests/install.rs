@@ -307,3 +307,22 @@ fn it_says_what_the_shell_does_not_find() {
     let other = world.path("tools/cruisectl").display().to_string();
     assert!(said.contains(&other), "{said}");
 }
+
+#[test]
+fn a_full_disk_leaves_nothing_behind() {
+    let world = World::linux();
+    world.program(
+        "tools/cp",
+        r#"#!/bin/sh
+case $2 in */.cruisectl-*) echo part >"$2"; echo "No space left on device" >&2; exit 1 ;; esac
+exec /bin/cp "$@"
+"#,
+    );
+
+    let output = world.install_with(&[]);
+
+    assert!(!output.status.success());
+    let folder = world.path("home/.local/bin");
+    let left = fs::read_dir(folder).expect("the folder").count();
+    assert_eq!(left, 0);
+}
