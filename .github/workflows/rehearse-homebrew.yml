@@ -1,0 +1,48 @@
+name: Rehearse Homebrew
+on:
+  push:
+    branches: [test/homebrew]
+permissions:
+  contents: read
+jobs:
+  try:
+    name: Try on ${{ matrix.system }}
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        system: [macos-latest, macos-15, ubuntu-26.04, ubuntu-26.04-arm]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          PATH=$PATH:/home/linuxbrew/.linuxbrew/bin
+          brew --version || ls -la /home/linuxbrew
+          tap/scripts/try.sh
+      # The made-up versions of this repo: 0.1.1 first, then an update to 0.1.2.
+      - if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          PATH=$PATH:/home/linuxbrew/.linuxbrew/bin
+          export HOMEBREW_NO_AUTO_UPDATE=1
+          sed -i.bak 's|cruisectl/cruisectl/releases|cruisectl/queue-test/releases|' tap/Formula/cruisectl.rb
+          sed -i.bak 's|^repo=.*|repo=cruisectl/queue-test|' tap/scripts/update.sh
+          rm tap/Formula/*.bak tap/scripts/*.bak
+          command -v sha256sum || sha256sum() { shasum -a 256 "$@"; }
+          export -f sha256sum 2>/dev/null || true
+          there=$(brew --repository)/Library/Taps/cruisectl/homebrew-tap
+          tap/scripts/update.sh v0.1.1
+          rm -rf "$there"; cp -R tap "$there"
+          brew install cruisectl/tap/cruisectl
+          cruisectl --version || "$(brew --prefix)/bin/cruisectl" --version
+          tap/scripts/update.sh
+          tap/scripts/update.sh
+          cp tap/Formula/cruisectl.rb "$there/Formula/"
+          brew upgrade cruisectl/tap/cruisectl
+          "$(brew --prefix)/bin/cruisectl" --version
+          "$(brew --prefix)/bin/cruisectl" --version | grep -F 0.1.2
+          brew uninstall cruisectl/tap/cruisectl
+          git diff tap
