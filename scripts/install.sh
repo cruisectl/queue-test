@@ -1,7 +1,7 @@
 #!/bin/sh
 # Installs cruisectl, or updates it:
 #
-#     curl -fsSL https://github.com/cruisectl/cruisectl/releases/latest/download/install.sh | sh
+#     curl -fsSL https://github.com/cruisectl/queue-test/releases/latest/download/install.sh | sh
 #
 # It loads the program for this system, compares it with the checksums of the release and puts
 # it into ~/.local/bin. Nothing else on your computer changes. You can set these before `sh`:
@@ -11,7 +11,7 @@
 #     CRUISECTL_RELEASE=https://…   another place with the files of a release, to try one
 set -eu
 
-repo=https://github.com/cruisectl/cruisectl
+repo=https://github.com/cruisectl/queue-test
 build="cargo install --locked --git $repo"
 
 fail() {

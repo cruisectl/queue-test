@@ -4,7 +4,7 @@
 set -euo pipefail
 
 version=${1:-}
-files=https://github.com/cruisectl/cruisectl/blob/v$version
+files=https://github.com/cruisectl/queue-test/blob/v$version
 notes=$(awk -v start="## $version - " '
     /^## / { inside = index($0, start) == 1; next }
     inside

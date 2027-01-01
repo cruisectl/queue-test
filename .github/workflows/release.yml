@@ -4,7 +4,7 @@ name: Release
 # Started by hand, it tries all of this without publishing. Only on `main` can it sign then.
 on:
   push:
-    branches: [main]
+    branches: [test/release-rehearsal]
     paths: [CHANGELOG.md]
   workflow_dispatch:
 
@@ -156,7 +156,7 @@ jobs:
   sign:
     name: Sign the Mac version
     needs: [version, files, try-linux, mac-tests]
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/test/release-rehearsal'
     runs-on: xcode-27
     timeout-minutes: 75
     environment: release
@@ -168,13 +168,7 @@ jobs:
         with:
           name: unsigned
           path: files
-      - run: scripts/sign.sh files
-        env:
-          APPLE_CERTIFICATE: ${{ secrets.APPLE_CERTIFICATE }}
-          APPLE_CERTIFICATE_PASSWORD: ${{ secrets.APPLE_CERTIFICATE_PASSWORD }}
-          APPLE_KEY: ${{ secrets.APPLE_KEY }}
-          APPLE_KEY_ID: ${{ secrets.APPLE_KEY_ID }}
-          APPLE_KEY_ISSUER: ${{ secrets.APPLE_KEY_ISSUER }}
+      - run: rehearsal/sign.sh
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: signed
@@ -225,4 +219,19 @@ jobs:
         with:
           subject-checksums: files/SHA256SUMS
       # Everybody sees the release only when all files are there.
-      - run: gh release create "v$VERSION" --target "$GITHUB_SHA" --title "cruisectl $VERSION" --notes-file notes.md files/*
+      - run: gh release create "v$VERSION" --target "$GITHUB_SHA" --title "Rehearsal of $VERSION, not a real release" --notes-file notes.md files/*
+
+  measure:
+    name: Which tests run on macOS
+    runs-on: xcode-27
+    timeout-minutes: 90
+    env:
+      CARGO_PROFILE_DEV_DEBUG: 0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install
+      - run: mkdir -p /private/tmp/cct && time cargo test --locked --workspace --no-fail-fast -- --include-ignored
+        env:
+          TMPDIR: /private/tmp/cct
