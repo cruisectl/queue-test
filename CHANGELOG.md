@@ -8,7 +8,7 @@ All notable changes for people who use cruisectl. The format follows [Keep a Cha
 
 ### Added
 
-- Try an update to 0.1.2.
+- Try one more update, to 0.1.2.
 
 ## 0.1.1 - 2027-01-01
 
