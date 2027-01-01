@@ -1,7 +1,11 @@
-# queue-test
+# Homebrew recipe for cruisectl
 
-Tries the merge queue of GitHub.
+```
+brew install cruisectl/tap/cruisectl
+```
 
-The folder `lines` holds small files to try the merge queue with.
+This installs [cruisectl](https://github.com/cruisectl/cruisectl) on Macs with Apple silicon and on Linux. `brew upgrade` updates it together with your other programs.
 
-The folder `macos-sandbox` shows what macOS's sandbox allows. See [its README](macos-sandbox/README.md).
+The recipe takes the same files as [the other ways to install](https://github.com/cruisectl/cruisectl/blob/main/docs/install.md). A workflow looks for a new version every six hours, and tries it on fresh systems before the recipe gets it.
+
+Please report problems in [cruisectl](https://github.com/cruisectl/cruisectl/issues).
